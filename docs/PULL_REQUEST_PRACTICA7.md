@@ -1,0 +1,38 @@
+# Pull Request Draft (English) — Practice 7
+
+**Recommended Branch Name:** `feature/practica-7-cloud-kmp`  
+**Recommended PR Title:** `feat(p7): integrate Firebase Auth custom claims, Firestore rules, FCM/APNs push and offline KMP inbox`
+
+---
+
+## What changed?
+- **Trusted Dockerized Backend (`backend/`):** Evolved the Practice 2 Flask Docker service into a Firebase Admin SDK backend verifying `Authorization: Bearer <Firebase-ID-Token>` (`check_revoked=True`) and cryptographically signed Custom Claims (`role == "admin"` / `admin == true`). Added trusted CLI `scripts/set_admin_role.py`, idempotent FCM dispatch (`Idempotency-Key` + `send_each_for_multicast` in ≤500 batches), automatic `UNREGISTERED` token cleanup, exclusive device binding on account switch, and 12 `pytest` tests using test doubles (no private secrets).
+- **Cloud Firestore Security Rules (`firebase/`):** Authored strict per-UID and custom-claim rules in `firebase/firestore.rules` with automated unit tests (`firebase/rules-tests/`) executed on Firebase Local Emulator Suite without private credentials.
+- **Kotlin Multiplatform Mobile App (`mobile-kmp/`):**
+  - `commonMain`: Shared domain models, `NotificationValidators`, `DeepLinkSecurityGuard`, offline-first `NotificationSyncEngine`, Ktor API client, switchable **IPN Guinda** / **ESCOM Azul** Light/Dark accessible Material 3 UI, evolved Practice 2 personal tasks isolated by UID, in-app **Security Verification Lab**, and Admin FCM Dispatch Panel.
+  - `androidMain`: Official Firebase Android SDK (`firebase-auth`, `firebase-firestore`, `firebase-messaging`), `AppFirebaseMessagingService`, `POST_NOTIFICATIONS` runtime handling, and `ConnectivityManager`.
+  - `iosMain` + `iosApp`: Kotlin/Native Swift bridge (`IosFirebaseNativeBridge`), `AppDelegate` (APNs `apnsToken` + `MessagingDelegate` + `UNUserNotificationCenterDelegate`), `IosFirebaseNativeAdapter` (Firebase iOS SDK via SPM), and `NWPathMonitor`.
+- **CI & Bilingual Documentation:** Added `.github/workflows/ci.yml` (Backend, Firestore Emulator, KMP Android & iOS K/N check without secrets), `README.md`, `README.en.md`, `docs/`, and `README_for_IAs/`.
+
+## Why?
+- Closes #<ISSUE_NUMBER>
+- Practice 7 requires secure cloud authentication, least-privilege Firestore profiles, server-assigned admin roles via Custom Claims (never client-side role elevation or master passwords), reliable FCM/APNs push notifications through a trusted backend with idempotency and invalid-token cleanup, and offline-accessible notification history across Android (API 24+) and iOS (iOS 15+).
+
+## How was it tested?
+- `cd backend && pytest -v` — 12/12 security, RBAC, idempotency, invalid-token cleanup, and account-switch tests passed using test doubles.
+- `cd firebase/rules-tests && npm run test:emulator` — Verified Firestore Security Rules in local emulator (self-role escalation and cross-profile access rejected).
+- `cd mobile-kmp && ./gradlew :composeApp:testDebugUnitTest :composeApp:assembleDebug` — Verified KMP shared unit tests and Android Debug APK compilation without private credentials.
+- Manual device & simulator verification documented in [docs/pruebas.md](pruebas.md).
+
+## QA evidence (Before vs. After)
+- Full QA matrix & Android/iOS runtime screenshots: [docs/pruebas.md](pruebas.md)
+
+| Area | Before | After |
+| :--- | :--- | :--- |
+| Security Rules & Self-Role Escalation | Practice 2 local JWT/SQLite | Rejected by Firestore Rules & Backend (`403`) — `![Security](docs/img/e1_06_security_denied_android.png)` |
+| Admin FCM Dispatch & Idempotency | Not implemented | Single/Multiple/All + deduplicated retry — `![Admin FCM](docs/img/e2_08_idempotency_android.png)` |
+| Offline History & Account Switch | Not implemented | Local UID-scoped cache + token unlinking — `![Offline](docs/img/e2_07_offline_sync_android.png)` |
+
+## Risk / rollback
+- **Residual risks / environment constraints:** Real iOS remote push delivery (APNs) requires a physical iPhone, Apple Developer signing, and an `.p8` key uploaded to Firebase Console (never committed); iOS Simulator supports Auth, Firestore, security probes, admin dispatch, and synced inbox. Android delivery in Doze/Force-Stop states may be deferred by the OS.
+- **Rollback:** Revert the PR merge commit with `git revert -m 1 <merge-commit-sha>` and redeploy prior `firestore.rules` if needed.
