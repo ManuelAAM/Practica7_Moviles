@@ -29,9 +29,9 @@
 
 | Area | Before | After |
 | :--- | :--- | :--- |
-| Security Rules & Self-Role Escalation | Practice 2 local JWT/SQLite | Rejected by Firestore Rules & Backend (`403`) — `![Security](docs/img/e1_06_security_denied_android.png)` |
-| Admin FCM Dispatch & Idempotency | Not implemented | Single/Multiple/All + deduplicated retry — `![Admin FCM](docs/img/e2_08_idempotency_android.png)` |
-| Offline History & Account Switch | Not implemented | Local UID-scoped cache + token unlinking — `![Offline](docs/img/e2_07_offline_sync_android.png)` |
+| Security Rules & Self-Role Escalation | Practice 2 local JWT/SQLite | Rejected by Firestore Rules (`PERMISSION_DENIED`) — ![Security](docs/img/03_security_probe_firestore_rejected.jpg) |
+| Admin FCM Dispatch & Idempotency | Not implemented | Single/Multiple/All + deduplicated retry — ![Admin FCM](docs/img/08_admin_send_all_and_idempotency.jpg) |
+| User Inbox & Practice 2 Tasks UID Isolation | Local only | Synced cloud inbox (`NO LEÍDA`) & per-UID tasks — ![Inbox](docs/img/10_user_inbox_history.jpg) |
 
 ## Risk / rollback
 - **Residual risks / environment constraints:** Real iOS remote push delivery (APNs) requires a physical iPhone, Apple Developer signing, and an `.p8` key uploaded to Firebase Console (never committed); iOS Simulator supports Auth, Firestore, security probes, admin dispatch, and synced inbox. Android delivery in Doze/Force-Stop states may be deferred by the OS.

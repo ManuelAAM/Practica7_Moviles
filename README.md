@@ -136,30 +136,30 @@ cd ../../mobile-kmp
 
 La matriz completa de pruebas automatizadas (`12/12` backend `pytest`, `6/6` emulador `firestore.rules`, `commonTest` + `assembleDebug` KMP) y los 6 casos QA detallados se encuentran en **[docs/pruebas.md](docs/pruebas.md)** y **[docs/README.md](docs/README.md)**.
 
-A continuación se incrustan directamente las evidencias de ejecución requeridas (carpeta `docs/img/`), distinguiendo en cada caso el entorno real (**Dispositivo físico** vs **Emulador/Simulador**):
+A continuación se incrustan directamente las **10 evidencias reales de ejecución en dispositivo físico Android (Wi-Fi LAN)** guardadas en `docs/img/`:
 
-### 7.1. Ejercicio 1 — Autenticación, Perfiles, Custom Claims y Rechazo Real de Operaciones No Autorizadas
+### 7.1. Ejercicio 1 — Autenticación, Temas IPN/ESCOM, Reglas Firestore y Aislamiento por UID
 
-| Evidencia | Descripción y Entorno | Captura |
+| Evidencia | Descripción Real Observada (Dispositivo Físico Android) | Captura |
 | :--- | :--- | :---: |
-| **01. Auth y Temas IPN/ESCOM** | Registro de cuentas normales/admin, error de credenciales, recuperación de clave y alternancia **Tema Guinda IPN / Tema Azul ESCOM** (Claro/Oscuro). | ![Auth y Temas IPN/ESCOM](docs/img/01_firebase_auth_and_themes.png) |
-| **02. Rol Admin vía Admin SDK** | Asignación segura de Custom Claim (`role: "admin"`, `admin: true`) mediante `backend/scripts/set_admin_role.py` y backend Dockerizado en ejecución. | ![Custom Claim Admin CLI](docs/img/02_admin_custom_claim_cli.png) |
-| **03. Perfil y Seguridad (Rechazos Reales)** | Edición de campos autorizados del perfil propio + **Laboratorio de Seguridad** demostrando rechazo real (`PERMISSION_DENIED` / `HTTP 403`) al intentar autoasignar rol `admin` y leer perfil de otro UID. | ![Perfil y Seguridad Rechazada](docs/img/03_profile_and_security_denied.png) |
-| **04. Regresión Práctica 2 (Tareas por UID)** | Gestión CRUD de tareas personales aisladas en `/users/{uid}/tasks` sin mezcla entre cuentas. | ![Tareas Aisladas por UID](docs/img/04_tasks_p2_uid_isolation.png) |
+| **01. Registro y Tema Azul ESCOM** | Creación de cuenta `correousuario1@gmail.com` con rol estándar `'user'` (`"Cuenta creada con rol estándar 'user'."`) bajo **Tema Azul ESCOM** (modo oscuro). | ![Registro Tema Azul ESCOM](docs/img/01_register_user_escom_azul.jpg) |
+| **02. Error de Credenciales y Tema Guinda IPN** | Validación controlada de credenciales incorrectas (`"Credenciales incorrectas. Verifica correo y contraseña."`) y configuración de URL Backend (`http://10.100.89.89:5000`) bajo **Tema Guinda IPN**. | ![Login Error Tema Guinda IPN](docs/img/02_login_error_ipn_guinda.jpg) |
+| **03. Rechazo Real en Firestore Rules** | **Laboratorio de Seguridad**: rechazo real (`PERMISSION_DENIED`) en Firestore Rules al intentar autoasignarse `role="admin"` y al intentar leer el perfil ajeno `uid_other_account_probe`. | ![Rechazo Firestore Rules](docs/img/03_security_probe_firestore_rejected.jpg) |
+| **04. Diagnóstico de Conectividad Backend** | Detalle del error `Connect timeout` en las sondas hacia el backend antes de habilitar el puerto `5000` en el firewall de Windows (demostrando tolerancia sin cierres inesperados). | ![Diagnóstico Timeout Backend](docs/img/04_security_probe_backend_timeout_diag.jpg) |
+| **05. Regresión Práctica 2 (Tareas por UID)** | Creación, marcado y persistencia de tarea personal (`Prueba Tarea P2`) aislada en `/users/fa6Y4q8S.../tasks` bajo **Tema Azul ESCOM** (modo claro). | ![Tareas Aisladas por UID](docs/img/05_tasks_p2_uid_isolation.jpg) |
 
-### 7.2. Ejercicio 2 — Panel Admin FCM, Primer/Segundo Plano, Idempotencia, Offline, Cambio de Cuenta e iOS
+### 7.2. Ejercicio 2 — Panel Admin FCM, Modos de Envío, Idempotencia e Historial de Usuario
 
-| Evidencia | Descripción y Entorno | Captura |
+| Evidencia | Descripción Real Observada (Dispositivo Físico Android) | Captura |
 | :--- | :--- | :---: |
-| **05. Panel Admin (1 / Varios / Todos)** | Selección de un destinatario, varios y todos los usuarios autorizados + resumen por destinatario (`ACCEPTED_BY_FCM`, limpieza de tokens inválidos). | ![Panel Admin FCM](docs/img/05_admin_panel_send_modes.png) |
-| **06. Primer Plano, Segundo Plano y Lectura** | Banner in-app en primer plano, notificación de sistema en segundo plano y confirmación explícita `READ` (separada de aceptación FCM). | ![Push Primer y Segundo Plano](docs/img/06_push_foreground_and_background.png) |
-| **07. Idempotencia y Sesión Inválida** | Reintento con mismo `Idempotency-Key` (`deduplicated: true`, sin duplicar) y apertura bloqueada con sesión inválida/ID ajeno (`DeepLinkSecurityGuard`). | ![Idempotencia y DeepLink Bloqueado](docs/img/07_idempotency_and_invalid_session.png) |
-| **08. Permiso Denegado y Modo Offline** | Permiso de notificaciones denegado/revocado conservando historial in-app + consulta sin red (Modo Avión) y sincronización automática al reconectar. | ![Permiso Denegado y Offline](docs/img/08_permission_denied_and_offline_sync.png) |
-| **09. Renovación de Token y Cambio de Cuenta** | Rotación de token FCM, cierre de sesión de `usuario1` e inicio con `usuario2` en el mismo dispositivo verificando que no recibe avisos ni caché previa. | ![Rotación Token y Cambio de Cuenta](docs/img/09_token_rotation_and_account_switch.png) |
-| **10. Entorno iOS y Checks de CI en Verde** | Ejecución/compilación en iOS (distinguiendo Simulador vs iPhone físico y soporte APNs) y workflow de GitHub Actions en verde sin secretos. | ![Evidencia iOS y CI](docs/img/10_ios_and_ci_verification.png) |
+| **06. Panel Admin — Un Usuario (`single`)** | Cuenta `aragon.martinez.manuel.2004@gmail.com` promovida con Custom Claim `admin` enviando en modo **Un usuario** hacia `correousuario1@gmail.com` (`ID: notif_a8e2a668b77f4dbe`). | ![Envío Admin Un Usuario](docs/img/06_admin_send_single_recipient.jpg) |
+| **07. Panel Admin — Varios Usuarios (`multiple`)** | Selección múltiple (`correousuario1@gmail.com` y `correousuario2@gmail.com`) procesada desde el backend confiable (`ID: notif_4432cf36e995412a`). | ![Envío Admin Varios Usuarios](docs/img/07_admin_send_multiple_recipients.jpg) |
+| **08. Panel Admin — Todos (`all`) e Idempotencia** | Envío a **Todos los autorizados** + prueba de reintento confirmando **Idempotencia**: `"el ID 'notif_04f3c878f55744ae' ya fue enviado; NO se duplicó."` | ![Envío Todos e Idempotencia](docs/img/08_admin_send_all_and_idempotency.jpg) |
+| **09. Auditoría de Envíos y Estado `UNREAD`** | Vista de **Auditoría de Envíos (4)** en Panel Admin listando los envíos `all`, `multiple` y `single` con separación explícita `Lectura=UNREAD`. | ![Auditoría de Envíos Admin](docs/img/09_admin_dispatch_audit_history.jpg) |
+| **10. Bandeja de Avisos del Usuario** | Historial sincronizado en la pestaña **Avisos** de usuario mostrando las notificaciones recibidas con estado `NO LEÍDA` y reporte de estado FCM. | ![Bandeja de Avisos Usuario](docs/img/10_user_inbox_history.jpg) |
 
-> [!TIP]
-> **Cómo actualizar estas capturas en GitHub:** guarda tus imágenes en `docs/img/` con exactamente los 10 nombres indicados arriba y súbelas con **GitHub Desktop** (Commit 6) o desde la interfaz web de GitHub (`docs/img/` → `Add file` → `Upload files`).
+> [!NOTE]
+> Las pruebas de lógica iOS/offline/deep-link (`commonTest`), reglas en Emulador Firestore (`6/6`) y seguridad/FCM en backend (`12/12` `pytest`) están verificadas en las suites automatizadas y en el pipeline `.github/workflows/ci.yml` (incluyendo compilación Kotlin/Native iOS en `macos-15`). La ejecución directa en iPhone/Xcode requiere macOS + llave `.p8` de APNs fuera del repositorio.
 
 ---
 

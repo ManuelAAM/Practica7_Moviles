@@ -15,43 +15,38 @@
 
 | ID | Categoría | Escenario | Criterio de Aceptación | Entorno / Dispositivo | Evidencia |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **CP-01** | Ruta Feliz | Registro, login, edición de perfil autorizado, envío push admin y recepción con confirmación de lectura. | El usuario recibe el aviso, el estado cambia de `UNREAD` a `READ` solo al confirmarlo, y el historial coincide con Firestore. | Android físico + iOS | `![CP-01](img/cp01_happy_path.png)` |
-| **CP-02** | Condición Límite / Alterna | Credenciales incorrectas, payload con datos sensibles, reintento duplicado (`Idempotency-Key`), permiso denegado. | Errores claros sin cierres inesperados; reintento no duplica; con permiso denegado el historial in-app sigue disponible. | Android físico + iOS | `![CP-02](img/cp02_edge_cases.png)` |
-| **CP-03** | Regresión (Práctica 2) | Crear, completar y eliminar tareas personales en pestaña **Tareas P2** con dos cuentas distintas. | Cada cuenta solo ve y gestiona sus propias tareas bajo `/users/{uid}/tasks` sin mezclar datos. | Android físico + iOS | `![CP-03](img/cp03_tasks_regression.png)` |
-| **CP-04** | Navegación y Ciclo de Vida | Minimizar (Home), recibir push en segundo plano, tocar notificación para abrir detalle; probar apertura con sesión inválida. | Con sesión válida abre el detalle; con sesión inválida o cuenta distinta bloquea acceso y solicita login. | Android físico + iOS | `![CP-04](img/cp04_lifecycle_deeplink.png)` |
-| **CP-05** | Accesibilidad | Escala de fuente del sistema al 130%–150%, áreas táctiles ≥ 48dp, `contentDescription` en iconos y contraste WCAG AA. | Ningún texto ni botón se recorta; pantallas hacen scroll limpio; controles accesibles en ambos temas. | Android físico + iOS | `![CP-05](img/cp05_accessibility.png)` |
-| **CP-06** | Compatibilidad / Entorno | Cambio entre **Tema Guinda IPN** y **Tema Azul ESCOM**, modo Claro/Oscuro, modo avión (offline) y reconexión. | Temas cambian al vuelo y se persisten; modo offline muestra copia local y sincroniza lecturas al reconectar. | Android físico vs Emulador / iOS | `![CP-06](img/cp06_themes_offline.png)` |
+| **CP-01** | Ruta Feliz | Registro (`correousuario1`), envío admin (`single`/`multiple`/`all`) y consulta en bandeja `Avisos`. | Registro con rol `user`, panel admin habilitado por custom claim e historial sincronizado con estado `NO LEÍDA`. | Android físico (Wi-Fi LAN) | ![CP-01 Registro](img/01_register_user_escom_azul.jpg) ![CP-01 Envío](img/06_admin_send_single_recipient.jpg) |
+| **CP-02** | Condición Límite / Alterna | Credenciales incorrectas, timeout de red y reintento duplicado (`Idempotency-Key`). | Errores claros sin cierres inesperados; reintento responde `"NO se duplicó"`. | Android físico (Wi-Fi LAN) | ![CP-02 Login](img/02_login_error_ipn_guinda.jpg) ![CP-02 Idempotencia](img/08_admin_send_all_and_idempotency.jpg) |
+| **CP-03** | Regresión (Práctica 2) | Crear, completar y consultar tareas personales en **Tareas P2**. | Cada cuenta solo ve y gestiona sus propias tareas bajo `/users/{uid}/tasks`. | Android físico (Wi-Fi LAN) | ![CP-03 Tareas](img/05_tasks_p2_uid_isolation.jpg) |
+| **CP-04** | Seguridad / Autorización | Intento real de autoasignar `role="admin"` y leer perfil ajeno (`uid_other_account_probe`). | Firestore Rules rechaza ambos intentos (`PERMISSION_DENIED`) y el historial distingue `UNREAD`. | Android físico + Emulador Rules | ![CP-04 Seguridad](img/03_security_probe_firestore_rejected.jpg) ![CP-04 Auditoría](img/09_admin_dispatch_audit_history.jpg) |
+| **CP-05** | Accesibilidad | Temas institucionales contrastados, modo claro/oscuro, áreas táctiles ≥ 48dp y scroll completo. | Controles legibles sin recortes tanto en modo claro como oscuro. | Android físico | ![CP-05 Claro](img/05_tasks_p2_uid_isolation.jpg) ![CP-05 Oscuro](img/10_user_inbox_history.jpg) |
+| **CP-06** | Compatibilidad / Entorno | Alternancia entre **Tema Guinda IPN** y **Tema Azul ESCOM**, modo Claro/Oscuro y diagnóstico de red. | Temas cambian al vuelo; tolera timeout de backend sin crashear. | Android físico + CI `macos-15` | ![CP-06 Guinda](img/02_login_error_ipn_guinda.jpg) ![CP-06 Timeout](img/04_security_probe_backend_timeout_diag.jpg) |
 
 ---
 
 ## 3. Matriz Específica de Evidencias Requeridas por Práctica 7
 
 > [!NOTE]
-> **Distinción obligatoria de entorno:** En cada captura final indica claramente si se ejecutó en **Dispositivo Físico** o **Emulador / Simulador**, versión de SO y soporte de hardware (ej. Google Play Services en Android; Simulador vs iPhone físico con APNs `.p8` en iOS).
+> **Distinción obligatoria de entorno:** Las capturas en `docs/img/` corresponden a ejecución en **dispositivo físico Android (Wi-Fi LAN)**. Las pruebas de reglas Firestore (`6/6`) y lógica de backend (`12/12`) se ejecutaron localmente en Emulador/Pytest; la verificación iOS está automatizada en CI (`macos-15` `compileKotlinIosSimulatorArm64`) y documentada en `mobile-kmp/iosApp/README_IOS.md` por ausencia de hardware macOS/iPhone local.
 
-### Ejercicio 1 — Autenticación, Perfiles y Autorización Segura (2 Cuentas Normales + 1 Admin)
+### Ejercicio 1 — Autenticación, Perfiles y Autorización Segura
 
-| # | Prueba Específica | Cuenta(s) | Resultado Esperado | Android (Dispositivo/Emulador) | iOS (Dispositivo/Simulador) |
-| :-: | :--- | :--- | :--- | :---: | :---: |
-| E1-1 | Registro de 2 cuentas normales y 1 admin | `usuario1`, `usuario2`, `admin` | Cuentas creadas con UID único y rol inicial `user` | `![E1-1 Android](img/e1_01_register_android.png)` | `![E1-1 iOS](img/e1_01_register_ios.png)` |
-| E1-2 | Ingreso incorrecto (credenciales inválidas) | `usuario1` | Mensaje de error controlado, sin crash | `![E1-2 Android](img/e1_02_bad_login_android.png)` | `![E1-2 iOS](img/e1_02_bad_login_ios.png)` |
-| E1-3 | Restauración de contraseña | `usuario1` | Envío confirmado vía Firebase Auth | `![E1-3 Android](img/e1_03_reset_android.png)` | `![E1-3 iOS](img/e1_03_reset_ios.png)` |
-| E1-4 | Consulta y edición de perfil autorizado | `usuario1` | Actualiza nombre/teléfono/grupo/tema sin tocar `role` | `![E1-4 Android](img/e1_04_profile_edit_android.png)` | `![E1-4 iOS](img/e1_04_profile_edit_ios.png)` |
-| E1-5 | Asignación de rol `admin` vía Admin SDK CLI | `admin` | Custom claim `{role: "admin", admin: true}` verificado tras refresh | `![E1-5 CLI](img/e1_05_admin_custom_claim.png)` | N/A (Servidor confiable) |
-| E1-6 | **Intento real de autoasignación de rol y acceso a otro perfil** | `usuario1` → `usuario2` | **RECHAZADO** por Firestore Rules (`PERMISSION_DENIED`) y Backend (`403`) | `![E1-6 Android](img/e1_06_security_denied_android.png)` | `![E1-6 iOS](img/e1_06_security_denied_ios.png)` |
-| E1-7 | Cierre de sesión seguro | `usuario1` | Desvincula dispositivo, rota token y limpia caché local | `![E1-7 Android](img/e1_07_logout_android.png)` | `![E1-7 iOS](img/e1_07_logout_ios.png)` |
+| # | Prueba Específica | Cuenta(s) | Estado / Verificación | Evidencia |
+| :-: | :--- | :--- | :--- | :---: |
+| E1-1 | Registro de cuentas (`user` inicial) | `correousuario1`, `correousuario2`, `aragon.martinez.manuel.2004` | Verificado en dispositivo físico Android | ![E1-1](img/01_register_user_escom_azul.jpg) |
+| E1-2 | Ingreso incorrecto (credenciales inválidas) | `correousuario1` | Verificado en dispositivo físico Android | ![E1-2](img/02_login_error_ipn_guinda.jpg) |
+| E1-3 | Asignación de rol `admin` vía Admin SDK (`set_admin_role.py`) | `aragon.martinez.manuel.2004@gmail.com` | Verificado en servidor confiable (`role: 'admin', admin: True`) y reflejado en Panel Admin | ![E1-3](img/06_admin_send_single_recipient.jpg) |
+| E1-4 | **Intento real de autoasignación de rol y acceso a otro perfil** | `correousuario1` → `uid_other_account_probe` | **RECHAZADO** (`PERMISSION_DENIED`) en Firestore Rules y Emulador (`6/6`), más backend `pytest` (`12/12`) | ![E1-4](img/03_security_probe_firestore_rejected.jpg) |
+| E1-5 | Diagnóstico de red / tolerancia a fallo de backend | `correousuario1` | Sin cierres inesperados ante timeout previo a apertura de firewall | ![E1-5](img/04_security_probe_backend_timeout_diag.jpg) |
+| E1-6 | Tareas personales P2 aisladas por UID | `correousuario1` | Verificado en dispositivo físico Android (`/users/fa6Y4q8S.../tasks`) | ![E1-6](img/05_tasks_p2_uid_isolation.jpg) |
 
 ### Ejercicio 2 — Envío y Recepción de Notificaciones Push (FCM / APNs)
 
-| # | Prueba Específica | Resultado Esperado | Android (Dispositivo/Emulador) | iOS (Dispositivo/Simulador) |
-| :-: | :--- | :--- | :---: | :---: |
-| E2-1 | Envío a **1 destinatario** (`single`) | Solo el destinatario seleccionado recibe push e inbox | `![E2-1 Android](img/e2_01_send_single_android.png)` | `![E2-1 iOS](img/e2_01_send_single_ios.png)` |
-| E2-2 | Envío a **varios destinatarios** (`multiple`) | Destinatarios seleccionados reciben push; reporte individual por UID | `![E2-2 Android](img/e2_02_send_multi_android.png)` | `![E2-2 iOS](img/e2_02_send_multi_ios.png)` |
-| E2-3 | Envío a **todos los autorizados** (`all`) | Todos los activos reciben; cuentas deshabilitadas excluidas | `![E2-3 Android](img/e2_03_send_all_android.png)` | `![E2-3 iOS](img/e2_03_send_all_ios.png)` |
-| E2-4 | **Permiso denegado / revocado** | Sin crashes; historial dentro de la app sigue accesible | `![E2-4 Android](img/e2_04_perm_denied_android.png)` | `![E2-4 iOS](img/e2_04_perm_denied_ios.png)` |
-| E2-5 | **Primer plano y segundo plano** | Banner en primer plano; notificación de sistema en segundo plano | `![E2-5 Android](img/e2_05_fg_bg_android.png)` | `![E2-5 iOS](img/e2_05_fg_bg_ios.png)` |
-| E2-6 | **Apertura con sesión inválida** | `DeepLinkSecurityGuard` bloquea navegación y exige login | `![E2-6 Android](img/e2_06_invalid_session_android.png)` | `![E2-6 iOS](img/e2_06_invalid_session_ios.png)` |
-| E2-7 | **Modo sin red y reconexión** | Historial local consultable offline; lecturas pendientes sincronizan al reconectar | `![E2-7 Android](img/e2_07_offline_sync_android.png)` | `![E2-7 iOS](img/e2_07_offline_sync_ios.png)` |
-| E2-8 | **Reintento duplicado (Idempotencia)** | Segundo envío con mismo ID retorna `deduplicated: true` (0 envíos extra) | `![E2-8 Android](img/e2_08_idempotency_android.png)` | `![E2-8 iOS](img/e2_08_idempotency_ios.png)` |
-| E2-9 | **Renovación de token FCM** | Nuevo token registrado; tokens inválidos eliminados automáticamente | `![E2-9 Android](img/e2_09_token_rotation_android.png)` | `![E2-9 iOS](img/e2_09_token_rotation_ios.png)` |
-| E2-10 | **Cambio de cuenta en el mismo teléfono** | Cuenta B NO recibe push ni ve caché privada de Cuenta A | `![E2-10 Android](img/e2_10_account_switch_android.png)` | `![E2-10 iOS](img/e2_10_account_switch_ios.png)` |
+| # | Prueba Específica | Estado / Verificación | Evidencia |
+| :-: | :--- | :--- | :---: |
+| E2-1 | Envío a **1 destinatario** (`single`) | Verificado en dispositivo físico Android + backend Flask | ![E2-1](img/06_admin_send_single_recipient.jpg) |
+| E2-2 | Envío a **varios destinatarios** (`multiple`) | Verificado en dispositivo físico Android + backend Flask | ![E2-2](img/07_admin_send_multiple_recipients.jpg) |
+| E2-3 | Envío a **todos los autorizados** (`all`) y **reintento idempotente** | Verificado: segundo envío con mismo ID responde `"NO se duplicó"` | ![E2-3](img/08_admin_send_all_and_idempotency.jpg) |
+| E2-4 | Auditoría de envíos y separación `ACCEPTED_BY_FCM` vs `Lectura=UNREAD` | Verificado en Panel Admin y `pytest` | ![E2-4](img/09_admin_dispatch_audit_history.jpg) |
+| E2-5 | Bandeja `Avisos` del usuario con historial sincronizado | Verificado en dispositivo físico Android (`NO LEÍDA`) | ![E2-5](img/10_user_inbox_history.jpg) |
+| E2-6 | Validación deep-link sesión inválida, sync offline, token rotation y cambio de cuenta | Verificado en `commonTest` (`CloudDomainLogicTest`) y `pytest` (`12/12`); pruebas de entrega push en tray requieren token FCM registrado tras re-login con puerto 5000 abierto | Ver `backend/tests/` y `commonTest/` |
