@@ -45,7 +45,7 @@ Este documento proporciona contexto estructurado para agentes de IA y revisores 
 - **Limitaciones reales de entorno / hardware:**
   - En este equipo Windows no hay macOS ni Xcode instalado; la compilación nativa de `iosApp` y el enlace del framework `ComposeApp.framework` se prepararon siguiendo las reglas de Xcode 15+/SPM y se validan en el job `macos-15` de GitHub Actions y en un entorno macOS (local, compartido o remoto).
   - Las notificaciones push reales en iOS (APNs) requieren un iPhone físico con cuenta Apple Developer y llave `.p8` configurada en Firebase Console; el Simulador iOS permite validar Auth, Firestore, reglas rechazadas, panel admin y sincronización de historial.
-  - Las capturas de pantalla reales con credenciales Firebase personales deben generarse en el proyecto Firebase del alumno (manteniendo `google-services.json`, `GoogleService-Info.plist` y `serviceAccountKey.json` fuera de Git).
+  - **Pruebas en dispositivo físico Android (Wi-Fi LAN):** Verificado en tiempo real contra Firebase (`escom-practica7`) y el backend Flask local: registro de 2 cuentas normales + 1 admin promovida con `set_admin_role.py`, errores de credenciales, temas IPN Guinda / ESCOM Azul (claro/oscuro), rechazos reales de Firestore Rules, tareas aisladas por UID, panel admin (single/multiple/all), idempotencia (`deduplicated: true`), auditoría e historial en bandeja `Avisos` (evidencias en `docs/img/`). Se documentó también la necesidad de habilitar el puerto `5000` en Windows Firewall para comunicación LAN y re-loguear cuentas previas para registrar su token FCM.
 
 ---
 

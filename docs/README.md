@@ -10,8 +10,9 @@
 | **Grupo** | `7CV4` |
 | **Docente** | M. en C. Gabriel Hurtado Avilés |
 | **Fecha de entrega** | 03 de diciembre de 2026 |
-| **Pull Request Oficial** | *(Insertar enlace al PR abierto en GitHub tras subir rama `feature/practica-7-cloud-kmp`)* |
-| **SHA Base / SHA Final** | *(Registrar tras inicializar repositorio Git y crear commits finales)* |
+| **Repositorio Público** | https://github.com/ManuelAAM/Practica7_Moviles |
+| **Ramas por Propósito** | `feat/backend-and-firestore-rules`, `feat/kmp-android-ios-ci`, `docs/qa-evidence-readme` |
+| **SHA Base (`main`)** | `431455b` |
 
 ---
 
@@ -26,9 +27,4 @@
 - **Contexto, decisiones y declaración de IA:** [README_for_IAs/README.md](../README_for_IAs/README.md)
 
 ## Carpeta de Capturas (`docs/img/`)
-Guarda tus capturas reales en `docs/img/` respetando los nombres de la tabla en [pruebas.md](pruebas.md).
-
-> [!TIP]
-> **Cómo subir tus capturas a GitHub:**
-> - **Vía terminal Git:** coloca los `.png` dentro de `docs/img/`, ejecuta `git add docs/img/ && git commit -m "docs: add Android and iOS runtime QA screenshots" && git push`.
-> - **Vía interfaz web de GitHub:** navega a `docs/img/` en tu repositorio → `Add file` → `Upload files` → arrastra las imágenes → `Commit changes` en tu rama de trabajo.
+Las 10 capturas reales de ejecución en dispositivo físico Android se encuentran almacenadas en `docs/img/` y enlazadas directamente tanto en [README.md](../README.md) como en [pruebas.md](pruebas.md).

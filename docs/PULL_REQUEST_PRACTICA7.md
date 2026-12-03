@@ -1,7 +1,7 @@
 # Pull Request Draft (English) — Practice 7
 
-**Recommended Branch Name:** `feature/practica-7-cloud-kmp`  
-**Recommended PR Title:** `feat(p7): integrate Firebase Auth custom claims, Firestore rules, FCM/APNs push and offline KMP inbox`
+**Branch:** `docs/qa-evidence-readme` (following `feat/backend-and-firestore-rules` and `feat/kmp-android-ios-ci`)  
+**Recommended PR Title:** `docs(qa): add bilingual documentation, QA matrix, AI log and physical-device screenshots`
 
 ---
 
