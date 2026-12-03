@@ -1,0 +1,78 @@
+# ==============================================================================
+# Práctica 7 - Cloud Auth, RBAC & Push Notifications (KMP + Flask + Firebase)
+# Strict .gitignore: NEVER commit credentials, API keys, certificates, or build artifacts
+# ==============================================================================
+
+# --- Secrets & Firebase Credentials (CRITICAL) ---
+.env
+.env.*
+!.env.example
+*serviceAccount*.json
+*service-account*.json
+*firebase-adminsdk*.json
+!backend/serviceAccountKey.example.json
+google-services.json
+!mobile-kmp/composeApp/google-services.json.example
+GoogleService-Info.plist
+!mobile-kmp/iosApp/iosApp/GoogleService-Info.plist.example
+*.p8
+*.p12
+*.cer
+*.mobileprovision
+*.jks
+*.keystore
+keystore.properties
+
+# --- Python / Backend ---
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+*.db
+*.sqlite3
+backend/data/
+backend/instance/
+
+# --- Node / Firebase Rules Tests ---
+node_modules/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+pubsub-debug.log
+.firebase/
+
+# --- Kotlin Multiplatform / Gradle / Android ---
+.gradle/
+**/build/
+local.properties
+captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+.kotlin/
+.cxx/
+
+# --- Xcode / iOS ---
+*.xcodeproj/project.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+DerivedData/
+*.ipa
+*.dSYM.zip
+*.dSYM
+Pods/
+.swiftpm/
+
+# --- IDEs & OS ---
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
